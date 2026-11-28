@@ -160,7 +160,7 @@ class MetaNML:
 
             if reweight_to_uniform:
                 e_Phi = np.sum(self.evaluate(train_data[0], num_grad_steps=self.num_adaptation_steps, train_data=test_data, normalize=False), axis=1)
-                weights = np.clips((e_Phi - 1) / (2 - e_Phi), 0, None)
+                weights = np.clip((e_Phi - 1) / (2 - e_Phi), 0, None)
                 idxs = np.random.choice(range(len(train_data[0])), len(train_data[0]), replace=True, p=weights / sum(weights))
                 old_train = train_data
                 train_data = (old_train[0][idxs], old_train[1][idxs])
@@ -253,11 +253,11 @@ class MetaNML:
         epoch_results = []
         for _ in range(num_epochs):
             if self.embedding_type == 'features':
-                train_features = self.model.embedding(torch.Tensor(train_data[0]).cuda()).cpu().detach()
-                test_features = self.model.embedding(torch.Tensor(test_data[0]).cuda()).cpu().detach()
+                train_features = self.model.embedding(torch.Tensor(train_data[0]).to(self.device)).cpu().detach()
+                test_features = self.model.embedding(torch.Tensor(test_data[0]).to(self.device)).cpu().detach()
             elif self.embedding_type == 'vae':
-                train_features = self.model_vae(torch.Tensor(train_data[0]).cuda())[1].cpu().detach()
-                test_features = self.model_vae(torch.Tensor(test_data[0]).cuda())[1].cpu().detach()
+                train_features = self.model_vae(torch.Tensor(train_data[0]).to(self.device))[1].cpu().detach()
+                test_features = self.model_vae(torch.Tensor(test_data[0]).to(self.device))[1].cpu().detach()
             elif self.embedding_type == 'custom':
                 train_features = train_data[2]
                 test_features = test_data[2]
@@ -394,11 +394,11 @@ class MetaNML:
 
                 # Compute features (for distance weighting only)
                 if self.embedding_type == 'features':
-                    adapt_feats = torch.Tensor(self.model.embedding(adapt_inputs.cuda()).cpu().detach())
-                    query_feat = self.model.embedding(input.cuda()).cpu().detach()
+                    adapt_feats = torch.Tensor(self.model.embedding(adapt_inputs.to(self.device)).cpu().detach())
+                    query_feat = self.model.embedding(input.to(self.device)).cpu().detach()
                 elif self.embedding_type == 'vae':
-                    adapt_feats = torch.Tensor(self.model_vae(adapt_inputs.cuda())[1].cpu().detach())
-                    query_feat = self.model_vae(input.cuda())[1].cpu().detach()
+                    adapt_feats = torch.Tensor(self.model_vae(adapt_inputs.to(self.device))[1].cpu().detach())
+                    query_feat = self.model_vae(input.to(self.device)).cpu().detach()
                 elif self.embedding_type == 'custom':
                     # query_feat has already been taken from the input x
                     if include_query_point:
