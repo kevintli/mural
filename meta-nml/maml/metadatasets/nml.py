@@ -220,7 +220,7 @@ class NML(MetaDataset):
             X, y, X_feats = self._test_inputs[start:end], self._test_labels[start:end], self._test_features[start:end]
             self._cycle_indices[point_index] = (i + 1) % self._num_batches
         else:
-            raise Exception(f"Unrecognized test_strategy: '{test_strategy}'")
+            raise Exception(f"Unrecognized test_strategy: '{self.test_strategy}'")
 
         ## Weight each point in the outer loss according to desired settings
         weights = np.ones(len(X))
@@ -250,7 +250,7 @@ class NML(MetaDataset):
         # concatenate the query point to each of the inputs.
         # Makes the metalearner aware of the task at hand when it's trying to adapt
         if self.concat_query_point:
-            point_index = index % (self.num_tasks // self.num_classes)
+            point_index = index // self.num_classes
             query_point = self._train_inputs[point_index]
             X = np.hstack((X, np.repeat(query_point[None], len(X), axis=0)))
 
@@ -267,7 +267,7 @@ class NML(MetaDataset):
         return self.num_tasks
 
     def __getitem__(self, index):
-        point_index = index % (self.num_tasks // self.num_classes)
+        point_index = index // self.num_classes
         proposed_label = index % self.num_classes
 
         # For training, use only the query point; for testing, use the entire dataset
